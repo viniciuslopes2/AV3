@@ -1,0 +1,8 @@
+{
+  "watch": ["src/server.ts", "src/routes.ts"],
+  "ext": "ts,json",
+  "ignore": ["src/**/*.tsx", "src/**/*.css", "src/main.jsx", "dist", "node_modules"],
+  "exec": "node -r ts-node/register src/server.ts",
+  "signal": "SIGTERM",
+  "delay": 800
+}

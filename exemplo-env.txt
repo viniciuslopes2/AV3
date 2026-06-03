@@ -1,0 +1,3 @@
+DATABASE_URL="mysql://root:SUA_SENHA_AQUI@localhost:3306/aerocode"
+JWT_SECRET="aerocode_secret_key_mude_em_producao"
+PORT=3333

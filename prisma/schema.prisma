@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoAeronave {
+  COMERCIAL
+  MILITAR
+}
+
+enum TipoPeca {
+  NACIONAL
+  IMPORTADA
+}
+
+enum StatusPeca {
+  EM_PRODUCAO
+  EM_TRANSPORTE
+  PRONTA
+}
+
+enum StatusEtapa {
+  PENDENTE
+  ANDAMENTO
+  CONCLUIDA
+}
+
+enum StatusAeronave {
+  EM_PRODUCAO
+  EM_TESTE
+  FINALIZADO
+}
+
+enum NivelPermissao {
+  ADMINISTRADOR
+  ENGENHEIRO
+  OPERADOR
+}
+
+enum TipoTeste {
+  ELETRICO
+  HIDRAULICO
+  AERODINAMICO
+}
+
+enum ResultadoTeste {
+  APROVADO
+  REPROVADO
+}
+
+model Funcionario {
+  id             Int              @id @default(autoincrement())
+  nome           String           @db.VarChar(150)
+  telefone       String           @db.VarChar(20)
+  endereco       String           @db.VarChar(255)
+  usuario        String           @unique @db.VarChar(80)
+  senha          String           @db.VarChar(255)
+  nivelPermissao NivelPermissao
+  criadoEm       DateTime         @default(now())
+  etapas         EtapaFuncionario[]
+  aeronavesCriadas  Aeronave[]    @relation("AeronavesCriadas")
+  testesCriados     Teste[]       @relation("TestesCriados")
+  relatoriosCriados Relatorio[]   @relation("RelatoriosCriados")
+}
+
+model Aeronave {
+  id          Int            @id @default(autoincrement())
+  codigo      String         @unique @db.VarChar(20)
+  modelo      String         @db.VarChar(100)
+  tipo        TipoAeronave
+  capacidade  Int
+  alcance     Int
+  status      StatusAeronave @default(EM_PRODUCAO)
+  criadoEm    DateTime       @default(now())
+  criadoPorId Int?
+  criadoPor   Funcionario?   @relation("AeronavesCriadas", fields: [criadoPorId], references: [id], onDelete: SetNull)
+  pecas       Peca[]
+  etapas      Etapa[]
+  testes      Teste[]
+  relatorios  Relatorio[]
+}
+
+model Peca {
+  id         Int        @id @default(autoincrement())
+  nome       String     @db.VarChar(100)
+  tipo       TipoPeca
+  fornecedor String     @db.VarChar(100)
+  status     StatusPeca @default(EM_PRODUCAO)
+  aeronaveId Int
+  aeronave   Aeronave   @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
+}
+
+model Etapa {
+  id         Int              @id @default(autoincrement())
+  nome       String           @db.VarChar(100)
+  prazo      DateTime
+  status     StatusEtapa      @default(PENDENTE)
+  aeronaveId Int
+  aeronave   Aeronave         @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
+  funcionarios EtapaFuncionario[]
+}
+
+model EtapaFuncionario {
+  etapaId       Int
+  funcionarioId Int
+  etapa         Etapa       @relation(fields: [etapaId], references: [id], onDelete: Cascade)
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+
+  @@id([etapaId, funcionarioId])
+}
+
+model Teste {
+  id          Int            @id @default(autoincrement())
+  tipo        TipoTeste
+  resultado   ResultadoTeste
+  realizadoEm DateTime       @default(now())
+  aeronaveId  Int
+  aeronave    Aeronave       @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
+  criadoPorId Int?
+  criadoPor   Funcionario?   @relation("TestesCriados", fields: [criadoPorId], references: [id], onDelete: SetNull)
+}
+
+model Relatorio {
+  id          Int          @id @default(autoincrement())
+  cliente     String       @db.VarChar(150)
+  dataEntrega DateTime
+  conteudo    String       @db.Text
+  geradoEm    DateTime     @default(now())
+  aeronaveId  Int
+  aeronave    Aeronave     @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
+  criadoPorId Int?
+  criadoPor   Funcionario? @relation("RelatoriosCriados", fields: [criadoPorId], references: [id], onDelete: SetNull)
+}
