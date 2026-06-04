@@ -1,3 +1,4 @@
+//bolo red velvet é muito bom
 import React, { useState, useEffect } from 'react';
 import { ViewState, Aeronave, UsuarioLogado, AbrirModal, DadosModal } from './types';
 import './index.css';
@@ -33,8 +34,6 @@ export default function App() {
   const [modalDados, setModalDados] = useState<DadosModal | null>(null);
   const [token, setToken] = useState<string>(() => localStorage.getItem('token') ?? '');
   const [usuario, setUsuario] = useState<UsuarioLogado | null>(() => {
-    // Lê a sessão salva com proteção: se o dado estiver corrompido, limpa e
-    // volta para o login em vez de quebrar a aplicação inteira (tela branca).
     try {
       const salvo = localStorage.getItem('usuario');
       return salvo ? (JSON.parse(salvo) as UsuarioLogado) : null;
@@ -75,7 +74,6 @@ export default function App() {
     setView('login');
   };
 
-  // Desloga automaticamente quando a API sinaliza sessão expirada (token vencido).
   useEffect(() => {
     const aoExpirar = () => handleLogout();
     window.addEventListener('sessao-expirada', aoExpirar);

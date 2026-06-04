@@ -1,10 +1,9 @@
+//bolo red velvet é muito bom
 import express, { Request, Response, NextFunction } from 'express'
 import cors from 'cors'
 import 'dotenv/config'
 import routes, { prisma } from './routes'
 
-// Validação das variáveis de ambiente: se faltar alguma, avisa de forma clara
-// em vez de deixar o login estourar um erro 500 sem explicação depois.
 const variaveisObrigatorias = ['DATABASE_URL', 'JWT_SECRET']
 const faltando = variaveisObrigatorias.filter(nome => !process.env[nome])
 if (faltando.length > 0) {
@@ -42,8 +41,6 @@ server.on('error', (err: NodeJS.ErrnoException) => {
   process.exit(1)
 })
 
-// Encerramento gracioso: libera a porta ao parar (Ctrl+C ou restart do nodemon),
-// evitando processos órfãos que causariam EADDRINUSE na próxima execução.
 function encerrar(sinal: string): void {
   console.log(`\nRecebido ${sinal}. Encerrando o servidor...`)
   server.close(async () => {
@@ -51,7 +48,6 @@ function encerrar(sinal: string): void {
     console.log('Servidor encerrado.')
     process.exit(0)
   })
-  // Failsafe: força a saída caso conexões abertas impeçam o close.
   setTimeout(() => process.exit(0), 5000).unref()
 }
 

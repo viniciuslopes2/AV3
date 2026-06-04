@@ -129,6 +129,20 @@
 
 .detailBtn:hover { background: var(--bg); }
 
+/* Select de troca de status da aeronave (admin/engenheiro) */
+.statusSelect {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.statusSelect:focus { box-shadow: 0 0 0 2px var(--primary-light); }
+
 /* ── Responsive ───────────────────────────────────────── */
 @media (max-width: 768px) {
   .pageHeader {

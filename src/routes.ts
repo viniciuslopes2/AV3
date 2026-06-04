@@ -1,3 +1,4 @@
+//bolo red velvet é muito bom
 import { Router, Request, Response, NextFunction } from 'express'
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcrypt'
@@ -24,6 +25,18 @@ interface Medicao {
 }
 
 const medicoes: Medicao[] = []
+
+// Rótulo em PT-BR e cor do feed para cada status de aeronave na atividade recente.
+const STATUS_AERO_LABEL: Record<string, string> = {
+  EM_PRODUCAO: 'Em Produção',
+  EM_TESTE: 'Em Teste',
+  FINALIZADO: 'Finalizado',
+}
+const STATUS_AERO_COR: Record<string, string> = {
+  EM_PRODUCAO: 'primary',
+  EM_TESTE: 'yellow',
+  FINALIZADO: 'green',
+}
 
 router.use((req: Request, res: Response, next: NextFunction) => {
   const inicio = Date.now()
@@ -103,7 +116,7 @@ router.post('/auth/login', async (req, res) => {
 
 router.get('/atividades', autenticar, async (_req, res) => {
   try {
-    const [testes, aeronaves, relatorios] = await Promise.all([
+    const [testes, aeronaves, relatorios, mudancas] = await Promise.all([
       prisma.teste.findMany({
         take: 6,
         orderBy: { realizadoEm: 'desc' },
@@ -117,6 +130,11 @@ router.get('/atividades', autenticar, async (_req, res) => {
       prisma.relatorio.findMany({
         take: 4,
         orderBy: { geradoEm: 'desc' },
+        include: { aeronave: { select: { codigo: true, modelo: true } } },
+      }),
+      prisma.mudancaStatus.findMany({
+        take: 6,
+        orderBy: { criadoEm: 'desc' },
         include: { aeronave: { select: { codigo: true, modelo: true } } },
       }),
     ])
@@ -139,6 +157,12 @@ router.get('/atividades', autenticar, async (_req, res) => {
         meta: `${r.aeronave.codigo} · ${r.aeronave.modelo} · ${r.cliente}`,
         cor: 'yellow',
         data: r.geradoEm,
+      })),
+      ...mudancas.map(m => ({
+        titulo: `Aeronave ${m.aeronave.codigo} agora em ${STATUS_AERO_LABEL[m.status]}`,
+        meta: m.aeronave.modelo,
+        cor: STATUS_AERO_COR[m.status],
+        data: m.criadoEm,
       })),
     ]
 
@@ -223,10 +247,17 @@ router.post('/aeronaves', autenticar, bloquearOperador, async (req, res) => {
 
 router.patch('/aeronaves/:id/status', autenticar, bloquearOperador, async (req, res) => {
   try {
+    const { status } = req.body
+    if (!['EM_PRODUCAO', 'EM_TESTE', 'FINALIZADO'].includes(status)) {
+      res.status(400).json({ mensagem: 'Status inválido.' })
+      return
+    }
     const aeronave = await prisma.aeronave.update({
       where: { id: Number(req.params.id) },
-      data: { status: req.body.status },
+      data: { status },
     })
+    // Registra a mudança para aparecer na atividade recente do dashboard.
+    await prisma.mudancaStatus.create({ data: { aeronaveId: aeronave.id, status } })
     res.json(aeronave)
   } catch {
     res.status(500).json({ mensagem: 'Erro ao atualizar status.' })

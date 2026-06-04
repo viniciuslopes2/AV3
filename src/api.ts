@@ -38,6 +38,8 @@ export const api = {
     obter:     (token: string, id: number)                 => req('GET',    `/aeronaves/${id}`, undefined, token),
     criar:     (token: string, dados: unknown)             => req('POST',   '/aeronaves',       dados,     token),
     atualizar: (token: string, id: number, dados: unknown) => req('PUT',    `/aeronaves/${id}`, dados,     token),
+    atualizarStatus: (token: string, id: number, status: string) =>
+      req('PATCH', `/aeronaves/${id}/status`, { status }, token),
     deletar:   (token: string, id: number)                 => req('DELETE', `/aeronaves/${id}`, undefined, token),
   },
 

@@ -82,6 +82,7 @@ model Aeronave {
   etapas      Etapa[]
   testes      Teste[]
   relatorios  Relatorio[]
+  mudancasStatus MudancaStatus[]
 }
 
 model Peca {
@@ -122,6 +123,14 @@ model Teste {
   aeronave    Aeronave       @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
   criadoPorId Int?
   criadoPor   Funcionario?   @relation("TestesCriados", fields: [criadoPorId], references: [id], onDelete: SetNull)
+}
+
+model MudancaStatus {
+  id         Int            @id @default(autoincrement())
+  status     StatusAeronave
+  criadoEm   DateTime       @default(now())
+  aeronaveId Int
+  aeronave   Aeronave       @relation(fields: [aeronaveId], references: [id], onDelete: Cascade)
 }
 
 model Relatorio {

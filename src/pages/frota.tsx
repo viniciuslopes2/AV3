@@ -13,10 +13,10 @@ interface FrotaProps {
   openModal: AbrirModal;
 }
 
-function statusBadge(status: string): { cls: string; label: string } {
-  if (status === 'EM_PRODUCAO') return { cls: `${styles.badge} ${styles.bBlue}`,   label: STATUS_AERONAVE.EM_PRODUCAO };
-  if (status === 'EM_TESTE')   return { cls: `${styles.badge} ${styles.bYellow}`, label: STATUS_AERONAVE.EM_TESTE };
-  return                              { cls: `${styles.badge} ${styles.bGreen}`,  label: STATUS_AERONAVE.FINALIZADO };
+function statusInfo(status: string): { color: string; label: string } {
+  if (status === 'EM_PRODUCAO') return { color: styles.bBlue,   label: STATUS_AERONAVE.EM_PRODUCAO };
+  if (status === 'EM_TESTE')    return { color: styles.bYellow, label: STATUS_AERONAVE.EM_TESTE };
+  return                               { color: styles.bGreen,  label: STATUS_AERONAVE.FINALIZADO };
 }
 
 export default function Frota({ token, role, refreshKey, onVerDetalhes, openModal }: FrotaProps) {
@@ -39,6 +39,19 @@ export default function Frota({ token, role, refreshKey, onVerDetalhes, openModa
       await api.aeronaves.deletar(token, a.id);
       setAeronaves(prev => prev.filter(x => x.id !== a.id));
     } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  const handleStatus = async (a: Aeronave, novoStatus: string) => {
+    if (novoStatus === a.status) return;
+    const anterior = a.status;
+    // Atualização otimista: mostra o novo status na hora e reverte se a API falhar.
+    setAeronaves(prev => prev.map(x => x.id === a.id ? { ...x, status: novoStatus as Aeronave['status'] } : x));
+    try {
+      await api.aeronaves.atualizarStatus(token, a.id, novoStatus);
+    } catch (err: any) {
+      setAeronaves(prev => prev.map(x => x.id === a.id ? { ...x, status: anterior } : x));
       alert(err.message);
     }
   };
@@ -79,7 +92,7 @@ export default function Frota({ token, role, refreshKey, onVerDetalhes, openModa
             </thead>
             <tbody>
               {aeronaves.map(a => {
-                const { cls, label } = statusBadge(a.status);
+                const { color, label } = statusInfo(a.status);
                 return (
                   <tr key={a.id} className={styles.tr}>
                     <td className={styles.tdCode}>{a.codigo}</td>
@@ -88,7 +101,19 @@ export default function Frota({ token, role, refreshKey, onVerDetalhes, openModa
                     <td className={styles.tdSec}>{a.capacidade} pax</td>
                     <td className={styles.tdSec}>{a.alcance.toLocaleString('pt-BR')} km</td>
                     <td className={styles.td}>
-                      <span className={cls}><span className={styles.bdot} />{label}</span>
+                      {canEdit ? (
+                        <select
+                          className={`${styles.statusSelect} ${color}`}
+                          value={a.status}
+                          onChange={e => handleStatus(a, e.target.value)}
+                        >
+                          <option value="EM_PRODUCAO">{STATUS_AERONAVE.EM_PRODUCAO}</option>
+                          <option value="EM_TESTE">{STATUS_AERONAVE.EM_TESTE}</option>
+                          <option value="FINALIZADO">{STATUS_AERONAVE.FINALIZADO}</option>
+                        </select>
+                      ) : (
+                        <span className={`${styles.badge} ${color}`}><span className={styles.bdot} />{label}</span>
+                      )}
                     </td>
                     <td className={styles.td} style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
                       <button className={styles.detailBtn} onClick={() => onVerDetalhes(a)}>

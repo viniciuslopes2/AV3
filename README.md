@@ -1,4 +1,4 @@
-# **Aerocode - AV3**
+# **Aerocode**
 
 Avaliação AV3 - Professor Eng. Dr. Gerson Penha
 
